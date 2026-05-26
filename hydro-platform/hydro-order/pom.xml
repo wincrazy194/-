@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>hydro-platform-parent</artifactId>
+        <groupId>com.hydro</groupId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>hydro-order</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.hydro</groupId>
+            <artifactId>hydro-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hydro</groupId>
+            <artifactId>hydro-iot</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.hydro</groupId>
+            <artifactId>hydro-resource</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- OpenPDF: open-source PDF generation (Apache/MIT license, no commercial restriction) -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>1.3.38</version>
+        </dependency>
+        <!-- Apache POI for Excel export -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.5</version>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,27 @@
+# ============================================
+# 演示环境配置 — 需 MySQL 和 Redis
+# 启动: mvn spring-boot:run -pl hydro-application -Dspring-boot.run.profiles=demo
+# 依赖: MySQL (localhost:3306/hc_platform) + Redis (localhost:6379)
+# ============================================
+spring:
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/hc_platform?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+# demo 环境关闭 Redis/InfluxDB/MinIO/MQTT 等外部依赖
+hydro:
+  influxdb:
+    enabled: false
+  mqtt:
+    enabled: false
+  minio:
+    endpoint: http://127.0.0.1:9000
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  redis:
+    embedded: false

@@ -1,0 +1,136 @@
+server:
+  port: 8080
+  tomcat:
+    uri-encoding: UTF-8
+spring:
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+  application:
+    name: hydro-platform
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/hc_platform?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 5
+      connection-init-sql: SET NAMES utf8mb4
+
+  # Redis 配置（嵌入式 Redis 自动启动于 16379，无需外部安装）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 16379
+      password:
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+logging:
+  level:
+    com.zaxxer.hikari: DEBUG
+    org.springframework.web.servlet.resource: WARN
+  file:
+    name: logs/hydro-platform.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30
+      total-size-cap: 2GB
+      file-name-pattern: logs/hydro-platform.%d{yyyy-MM-dd}.%i.log
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: delFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Knife4j 接口文档
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: "氢储运协同管理平台"
+      paths-to-match: /api/**
+      packages-to-scan: com.hydro
+
+# Actuator 健康检查
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+
+# InfluxDB 时序数据库 (轨迹 + 传感器数据)
+hydro:
+  jwt:
+    secret: ${JWT_SECRET}
+  influxdb:
+    enabled: true
+    url: http://${INFLUXDB_HOST:127.0.0.1}:8086
+    token: ${INFLUXDB_TOKEN}
+    org: ${INFLUXDB_ORG:hydro-org}
+    bucket: ${INFLUXDB_BUCKET:hydro-platform}
+  # 高德地图配置
+  amap:
+    js-api-key: ${AMAP_JS_API_KEY}
+    rest-api-key: ${AMAP_REST_API_KEY}
+  # 通知配置
+  notification:
+    duty-phone: ${NOTIFICATION_DUTY_PHONE}
+    duty-user-id: 1
+    sms:
+      enabled: false
+      sign-name: 氢储运平台
+      template-id: SMS_000000
+    push:
+      enabled: false
+    email:
+      enabled: false
+      from: noreply@hydro-platform.com
+  # 嵌入式 Redis（默认随 Spring Boot 自动启动）
+  redis:
+    embedded:
+      port: 16379
+
+  # MQTT 嵌入式 Broker + 设备接入
+  mqtt:
+    enabled: true
+    broker-port: 1883
+    client-id: hydro-platform
+  # MinIO 对象存储
+  minio:
+    endpoint: http://${MINIO_HOST:127.0.0.1}:9000
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    presign-expire-minutes: 60
+
+# 认证配置
+auth:
+  reset-password: ${AUTH_RESET_PASSWORD:}
