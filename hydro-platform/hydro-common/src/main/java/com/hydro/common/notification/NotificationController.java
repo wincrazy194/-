@@ -86,14 +86,21 @@ public class NotificationController {
     @GetMapping("/records")
     public Result<Page<NotificationRecord>> records(
             @RequestParam(required = false) String channel,
-            @RequestParam(required = false) String target,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size) {
         UserContext.LoginUser user = UserContext.get();
         if (user == null) return Result.error(401, "未登录");
         LambdaQueryWrapper<NotificationRecord> wrapper = new LambdaQueryWrapper<>();
-        if (channel != null) wrapper.eq(NotificationRecord::getChannel, channel);
-        if (target != null) wrapper.eq(NotificationRecord::getTarget, target);
+        if (channel != null && !channel.isEmpty()) wrapper.eq(NotificationRecord::getChannel, channel);
+        if (status != null) wrapper.eq(NotificationRecord::getStatus, status);
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.and(w -> w
+                .like(NotificationRecord::getTitle, keyword)
+                .or().like(NotificationRecord::getContent, keyword)
+                .or().like(NotificationRecord::getTarget, keyword));
+        }
         wrapper.orderByDesc(NotificationRecord::getCreateTime);
         return Result.success(recordMapper.selectPage(new Page<>(page, size), wrapper));
     }

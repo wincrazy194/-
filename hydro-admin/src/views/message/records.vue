@@ -23,8 +23,8 @@
             <el-option label="失败" :value="2" />
           </el-select>
         </el-form-item>
-        <el-form-item label="目标">
-          <el-input v-model="filters.target" placeholder="搜索" clearable style="width:160px" @keyup.enter="fetchData" />
+        <el-form-item label="关键词">
+          <el-input v-model="filters.keyword" placeholder="标题/内容/目标" clearable style="width:200px" @keyup.enter="fetchData" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="fetchData">搜索</el-button>
@@ -82,7 +82,7 @@ const tableData = ref([])
 const total = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
-const filters = ref({ channel: '', status: '', target: '' })
+const filters = ref({ channel: '', status: '', keyword: '' })
 
 function channelLabel(c) {
   const map = { SMS: '短信', APP_PUSH: 'App推送', IN_APP: '站内信', EMAIL: '邮件' }
@@ -107,7 +107,7 @@ async function fetchData() {
     const params = { page: page.value, size: pageSize.value }
     if (filters.value.channel) params.channel = filters.value.channel
     if (filters.value.status !== '') params.status = filters.value.status
-    if (filters.value.target) params.target = filters.value.target
+    if (filters.value.keyword) params.keyword = filters.value.keyword
     const res = await request.get('/notification/records', { params })
     const data = res.data?.records || res.data || []
     tableData.value = data?.records || data || []
@@ -118,7 +118,7 @@ async function fetchData() {
 }
 
 function resetFilters() {
-  filters.value = { channel: '', status: '', target: '' }
+  filters.value = { channel: '', status: '', keyword: '' }
   fetchData()
 }
 
